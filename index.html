@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="id">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#f6f8f5">
+	<title>Ruang Hadir | Absensi</title>
+	<style>
+		:root {
+			color-scheme: light;
+			--ink: #202a26;
+			--muted: #78817c;
+			--line: #e4e9e5;
+			--paper: #ffffff;
+			--canvas: #f6f8f5;
+			--green: #237554;
+			--green-dark: #195e42;
+			--green-soft: #e8f2ec;
+			--amber: #a76b1e;
+			--amber-soft: #fbf2e4;
+			font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+		}
+
+		* { box-sizing: border-box; }
+		body {
+			min-width: 320px;
+			min-height: 100vh;
+			margin: 0;
+			color: var(--ink);
+			background-color: var(--canvas);
+			background-image: linear-gradient(135deg, rgba(35, 117, 84, .035) 1px, transparent 1px);
+			background-size: 24px 24px;
+		}
+		button { font: inherit; }
+		.shell { width: min(100% - 48px, 1040px); margin: 0 auto; }
+		.topbar {
+			height: 82px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			border-bottom: 1px solid var(--line);
+		}
+		.brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 700; }
+		.brand-mark {
+			display: grid;
+			width: 34px;
+			height: 34px;
+			place-items: center;
+			border-radius: 10px;
+			color: white;
+			background: var(--green);
+			font-size: 15px;
+		}
+		.profile { display: flex; align-items: center; gap: 10px; color: #48534d; font-size: 13px; }
+		.avatar {
+			display: grid;
+			width: 34px;
+			height: 34px;
+			place-items: center;
+			border: 1px solid #dce5df;
+			border-radius: 50%;
+			color: var(--green-dark);
+			background: #edf4ef;
+			font-size: 12px;
+			font-weight: 700;
+		}
+		main { padding: 48px 0 64px; }
+		.intro { margin-bottom: 26px; }
+		.eyebrow {
+			margin: 0 0 9px;
+			color: var(--green);
+			font-size: 11px;
+			font-weight: 700;
+			letter-spacing: 1.2px;
+			text-transform: uppercase;
+		}
+		h1 { margin: 0; font-size: 28px; font-weight: 650; }
+		.subtitle { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+		.workspace {
+			display: grid;
+			grid-template-columns: minmax(0, 1.15fr) minmax(310px, .85fr);
+			overflow: hidden;
+			border: 1px solid var(--line);
+			border-radius: 8px;
+			background: var(--paper);
+			box-shadow: 0 12px 32px rgba(28, 47, 37, .045);
+		}
+		.attendance { min-height: 390px; padding: 34px 38px; border-right: 1px solid var(--line); }
+		.section-label { margin: 0; color: var(--muted); font-size: 12px; font-weight: 600; }
+		.clock {
+			margin: 15px 0 5px;
+			font-size: clamp(48px, 7vw, 68px);
+			font-variant-numeric: tabular-nums;
+			font-weight: 600;
+			line-height: 1;
+		}
+		.date-line { color: var(--muted); font-size: 14px; text-transform: capitalize; }
+		.today-state { display: flex; align-items: center; gap: 9px; margin: 28px 0 22px; color: #5f6b64; font-size: 13px; }
+		.state-dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: #aeb8b1; }
+		.state-dot.is-active { background: var(--green); }
+		.state-dot.is-pending { background: #d29335; }
+		.punch-button {
+			width: 100%;
+			min-height: 52px;
+			border: 0;
+			border-radius: 5px;
+			color: #fff;
+			background: var(--green);
+			cursor: pointer;
+			font-size: 14px;
+			font-weight: 650;
+			transition: background-color .18s ease, transform .18s ease;
+		}
+		.punch-button:hover:not(:disabled) { background: var(--green-dark); transform: translateY(-1px); }
+		.punch-button:focus-visible { outline: 3px solid #a8d1b8; outline-offset: 3px; }
+		.punch-button:disabled { color: #68736c; background: #e9eeea; cursor: default; }
+		.helper { min-height: 18px; margin: 11px 0 0; color: var(--muted); font-size: 11px; text-align: center; }
+		.history { padding: 34px 30px; }
+		.history-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
+		h2 { margin: 0; font-size: 15px; font-weight: 650; }
+		.history-caption { color: var(--muted); font-size: 11px; }
+		.history-list { margin: 0; padding: 0; list-style: none; }
+		.history-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 17px 0; border-bottom: 1px solid #edf0ed; }
+		.history-day { margin: 0 0 7px; font-size: 12px; font-weight: 650; text-transform: capitalize; }
+		.history-times { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 11px; }
+		.time-label { color: #929b95; }
+		.history-badge { align-self: center; padding: 5px 8px; border-radius: 4px; color: var(--green-dark); background: var(--green-soft); font-size: 10px; white-space: nowrap; }
+		.history-badge.is-pending { color: var(--amber); background: var(--amber-soft); }
+		.empty-state { padding: 27px 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+		.footnote { margin: 17px 0 0; color: #8a948d; font-size: 11px; line-height: 1.5; }
+		@media (max-width: 700px) {
+			.shell { width: min(100% - 32px, 520px); }
+			.topbar { height: 70px; }
+			main { padding-top: 34px; }
+			.workspace { grid-template-columns: 1fr; }
+			.attendance { min-height: 0; padding: 28px 24px 25px; border-right: 0; border-bottom: 1px solid var(--line); }
+			.history { padding: 26px 24px; }
+			.clock { font-size: 56px; }
+		}
+		@media (max-width: 380px) {
+			.shell { width: calc(100% - 24px); }
+			.attendance, .history { padding-right: 18px; padding-left: 18px; }
+			.profile-name { display: none; }
+		}
+	</style>
+</head>
+<body>
+	<div class="shell">
+		<header class="topbar">
+			<div class="brand"><span class="brand-mark" aria-hidden="true">R</span><span>Ruang Hadir</span></div>
+			<div class="profile"><span class="profile-name">Karyawan</span><span class="avatar" aria-hidden="true">K</span></div>
+		</header>
+		<main>
+			<section class="intro" aria-labelledby="page-title">
+				<p class="eyebrow">Absensi harian</p>
+				<h1 id="page-title">Selamat datang.</h1>
+				<p class="subtitle">Catat kehadiranmu untuk hari ini.</p>
+			</section>
+			<section class="workspace" aria-label="Panel absensi">
+				<div class="attendance">
+					<p class="section-label">Waktu sekarang</p>
+					<div class="clock" id="clock" aria-label="Jam sekarang">00:00:00</div>
+					<div class="date-line" id="today-date"></div>
+					<div class="today-state" aria-live="polite">
+						<span class="state-dot" id="state-dot"></span>
+						<span id="today-status">Kamu belum absen hari ini</span>
+					</div>
+					<button class="punch-button" id="punch-button" type="button">Absen Masuk</button>
+					<p class="helper" id="button-helper">Tekan tombol saat mulai bekerja</p>
+				</div>
+				<div class="history">
+					<div class="history-heading">
+						<h2>Riwayat absensi</h2>
+						<span class="history-caption">Terbaru</span>
+					</div>
+					<ul class="history-list" id="history-list" aria-live="polite"></ul>
+					<p class="footnote">Data absensi tersimpan di browser pada perangkat ini.</p>
+				</div>
+			</section>
+		</main>
+	</div>
+	<script>
+		const storageKey = "ruang-hadir-records";
+		const clockElement = document.getElementById("clock");
+		const dateElement = document.getElementById("today-date");
+		const statusElement = document.getElementById("today-status");
+		const stateDot = document.getElementById("state-dot");
+		const button = document.getElementById("punch-button");
+		const helper = document.getElementById("button-helper");
+		const historyList = document.getElementById("history-list");
+
+		function readRecords() {
+			try {
+				const records = JSON.parse(localStorage.getItem(storageKey) || "[]");
+				return Array.isArray(records) ? records : [];
+			} catch {
+				return [];
+			}
+		}
+
+		function dateKey(date) {
+			const year = date.getFullYear();
+			const month = String(date.getMonth() + 1).padStart(2, "0");
+			const day = String(date.getDate()).padStart(2, "0");
+			return `${year}-${month}-${day}`;
+		}
+
+		function formatTime(value) {
+			return value || "--:--";
+		}
+
+		function renderHistory(records) {
+			historyList.replaceChildren();
+			const recentRecords = [...records].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+			if (recentRecords.length === 0) {
+				const empty = document.createElement("li");
+				empty.className = "empty-state";
+				empty.textContent = "Belum ada catatan. Absensi pertamamu akan muncul di sini.";
+				historyList.append(empty);
+				return;
+			}
+
+			recentRecords.forEach((record) => {
+				const item = document.createElement("li");
+				item.className = "history-item";
+				const details = document.createElement("div");
+				const day = document.createElement("p");
+				day.className = "history-day";
+				day.textContent = new Date(`${record.date}T12:00:00`).toLocaleDateString("id-ID", {
+					weekday: "long", day: "numeric", month: "long"
+				});
+				const times = document.createElement("div");
+				times.className = "history-times";
+				[ ["Masuk", record.in], ["Pulang", record.out] ].forEach(([label, value]) => {
+					const time = document.createElement("span");
+					const timeLabel = document.createElement("span");
+					timeLabel.className = "time-label";
+					timeLabel.textContent = label;
+					time.append(timeLabel, ` ${formatTime(value)}`);
+					times.append(time);
+				});
+				details.append(day, times);
+				const badge = document.createElement("span");
+				badge.className = `history-badge${record.out ? "" : " is-pending"}`;
+				badge.textContent = record.out ? "Selesai" : "Berlangsung";
+				item.append(details, badge);
+				historyList.append(item);
+			});
+		}
+
+		function render() {
+			const now = new Date();
+			const key = dateKey(now);
+			const records = readRecords();
+			const todayRecord = records.find((record) => record.date === key);
+			clockElement.textContent = now.toLocaleTimeString("id-ID", { hour12: false });
+			dateElement.textContent = now.toLocaleDateString("id-ID", {
+				weekday: "long", day: "numeric", month: "long", year: "numeric"
+			});
+			stateDot.className = `state-dot${todayRecord ? (todayRecord.out ? " is-active" : " is-pending") : ""}`;
+
+			if (!todayRecord) {
+				statusElement.textContent = "Kamu belum absen hari ini";
+				button.textContent = "Absen Masuk";
+				button.disabled = false;
+				helper.textContent = "Tekan tombol saat mulai bekerja";
+			} else if (!todayRecord.out) {
+				statusElement.textContent = `Sudah absen masuk pukul ${todayRecord.in}`;
+				button.textContent = "Absen Pulang";
+				button.disabled = false;
+				helper.textContent = "Tekan tombol saat selesai bekerja";
+			} else {
+				statusElement.textContent = `Absensi hari ini selesai · masuk ${todayRecord.in}, pulang ${todayRecord.out}`;
+				button.textContent = "Absensi Selesai";
+				button.disabled = true;
+				helper.textContent = "Kehadiranmu hari ini sudah tercatat";
+			}
+			renderHistory(records);
+		}
+
+		button.addEventListener("click", () => {
+			const now = new Date();
+			const key = dateKey(now);
+			const records = readRecords();
+			const todayRecord = records.find((record) => record.date === key);
+			const time = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false });
+			if (!todayRecord) records.push({ date: key, in: time, out: "" });
+			else if (!todayRecord.out) todayRecord.out = time;
+			else return;
+			localStorage.setItem(storageKey, JSON.stringify(records));
+			render();
+		});
+
+		render();
+		window.setInterval(render, 1000);
+	</script>
+</body>
+</html>
